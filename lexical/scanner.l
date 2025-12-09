@@ -14,9 +14,6 @@ HEX_PREFIX  0[xX]
 OCT_DIGIT   [0-7]
 LETTER      [a-zA-Z_]
 ID          {LETTER}({LETTER}|{DIGIT})*
-FLOAT_DEC   {DIGIT}+"."{DIGIT}*
-FLOAT_POINT {DIGIT}*"."{DIGIT}+
-EXPONENT    [eE][+-]?{DIGIT}+
 
 FLT_1       {DIGIT}+"."{DIGIT}*([eE][+-]?{DIGIT}+)?
 FLT_2       "."{DIGIT}+([eE][+-]?{DIGIT}+)?
