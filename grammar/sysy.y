@@ -23,8 +23,9 @@ extern int yylineno; /* 从 Flex 获取行号 */
 %token <float_val> FLOAT_CONST
 %token <str_val> IDENT
 
-%token INT VOID RETURN LBRACE RBRACE LBRACK RBRACK
-%token ASSIGN SEMICOLON LPAREN RPAREN COMMA
+%token INT FLOAT VOID RETURN LBRACE RBRACE LBRACK RBRACK
+%token ASSIGN SEMICOLON LPAREN RPAREN COMMA IF ELSE WHILE BREAK CONTINUE
+%token PLUS MINUS MUL DIV MODULO LESS GREATER LTE GTE DOUEQ NOEQ AND OR NOT
 
 /* === 定义非终结符类型 (根据需要扩展) === */
 %type <int_val> BType FuncFParams /* 基本类型：我们约定 1=int, 0=void */
@@ -32,6 +33,12 @@ extern int yylineno; /* 从 Flex 获取行号 */
 %%
 
 /* === 语法规则 === */
+
+
+ArrayIndices
+    :
+    | ArrayIndices LBRACK ConstExp RBRACK
+    ;
 
 /* CompUnit → [ CompUnit ] ( Decl | FuncDef ) */
 CompUnit
@@ -54,95 +61,229 @@ Decl
 /* ConstDef → Ident { '[' ConstExp ']' } '=' ConstInitVal */
 ConstDecl
     : IDENT ArrayIndices ASSIGN ConstInitVal
+    ;
 
 /* BType → 'int' | 'float' */
-BType:
+BType
+    : INT
+    | FLOAT;
 
 /* ConstDef → Ident { '[' ConstExp ']' } '=' ConstInitVal */
-ConstDef:
+ConstDef
+    : IDENT ArrayIndices ASSIGN ConstInitVal
+    ;
 
 /* ConstInitVal → ConstExp  | '{' [ ConstInitVal { ',' ConstInitVal } ] '}' */
-ConstInitVal:
+ConstInitVal
+    : ConstExp
+    | LBRACE InitValList RBRACE  /* 修正：改成 LBRACE ({) */
+    ;
+
+/* [ InitVal { ',' InitVal } ] */
+InitValList
+    : /* 空 */
+    | NonEmptyInitValList
+    ;
+
+NonEmptyInitValList
+    : ConstInitVal
+    | NonEmptyInitValList COMMA ConstInitVal
+    ;
 
 /* VarDecl → BType VarDef { ',' VarDef } ';' */
-VarDecl:
+VarDecl
+    : BType VarDefList SEMICOLON
+    ;
+
+VarDefList
+    : VarDef
+    | VarDefList COMMA VarDef
+    ;
 
 /* VarDef → Ident { '[' ConstExp ']' } | Ident { '[' ConstExp ']' } '=' InitVal */
-VarDef:
+VarDef
+    : IDENT ArrayIndices
+    | IDENT ArrayIndices ASSIGN InitVal
+    ;
 
 /* InitVal → Exp | '{' [ InitVal { ',' InitVal } ] '}' */
-InitVal:
+InitVal
+    : Exp
+    | LBRACE InitValList RBRACE
+    ;
 
 /* FuncDef → FuncType Ident '(' [FuncFParams] ')' Block */
 FuncDef:
+    FuncType IDENT LPAREN MabyFuncFParams RPAREN Block
+    ;
+
+MabyFuncFParams
+    :
+    | FuncFParams
+    ;
 
 /* FuncType → 'void' | 'int' | 'float */
-FuncType:
+FuncType
+    : VOID
+    | INT
+    | FLOAT
+    ;
 
 /* FuncFParams → FuncFParam { ',' FuncFParam } */
-FuncFParams:
+FuncFParams
+    : FuncFParam 
+    | FuncFParams COMMA FuncFParam
+    ;
 
 /* FuncFParam → BType Ident ['[' ']' { '[' Exp ']' }] */
-FuncFParam:
+FuncFParam
+    : BType IDENT
+    | BType IDENT LBRACK RBRACK ArraySubscripts
+    ;
+
+ArraySubscripts
+    :
+    | ArraySubscripts LBRACK Exp RBRACK
+    ;
 
 /* Block → '{' { BlockItem } '}' */
-Block:
+Block
+    : LBRACE BlockItems RBRACE
+    ;
+
+BlockItems
+    :
+    | BlockItems BlockItem
+    ;
 
 /* BlockItem → Decl | Stmt */
-BlockItem:
+BlockItem
+    : Decl
+    | Stmt
+    ;
 
-/* Stmt → LVal '=' Exp ';' | [Exp] ';' | Block
+/* Stmt → LVal '=' Exp ';' 
+| [Exp] ';' 
+| Block
 | 'if' '( Cond ')' Stmt [ 'else' Stmt ]
 | 'while' '(' Cond ')' Stmt
 | 'break' ';' | 'continue' ';'
 | 'return' [Exp] ';' */
-Stmt:
+Stmt
+    : LVal ASSIGN Exp SEMICOLON
+    | SEMICOLON
+    | Exp SEMICOLON
+    | Block
+    | IF LPAREN Cond RPAREN Stmt
+    | IF LPAREN Cond RPAREN ELSE Stmt
+    | WHILE  LPAREN Cond RPAREN Stmt
+    | BREAK SEMICOLON
+    | CONTINUE SEMICOLON
+    | RETURN SEMICOLON
+    | RETURN Exp SEMICOLON
 
 /* Exp → AddExp  */
-Exp:
+Exp
+    : AddExp
+    ;
 
 /* Cond → LOrExp */
-Cond:
+Cond
+    : LOrExp
+    ;
 
 /* LVal → Ident {'[' Exp ']'} */
-LVal:
+LVal
+    : IDENT
+    | IDENT Exps
+    ;
+
+Exps
+    : LBRACK Exp RBRACK
+    | Exps LBRACK Exp RBRACK
+    ;
 
 /* PrimaryExp → '(' Exp ')' | LVal | Number */
-PrimaryExp:
+PrimaryExp
+    : LPAREN Exp RPAREN
+    | LVal
+    | Number
+    ;
 
 /* Number → IntConst | floatConst */
-Number:
+Number
+    : INT_CONST 
+    | FLOAT_CONST
+    ;
 
 /* UnaryExp → PrimaryExp | Ident '(' [FuncRParams] ')'
 | UnaryOp UnaryExp */
-UnaryExp:
+UnaryExp
+    : PrimaryExp
+    | IDENT LPAREN MabyFuncFParams RPAREN
+    | UnaryOp UnaryExp
+    ;
 
 /* UnaryOp → '+' | '−' | '!'  */
-UnaryOp:
+UnaryOp
+    : PLUS
+    | MINUS
+    | NOT
+    ;
 
 /* FuncRParams → Exp { ',' Exp } */
-FuncRParams:
+FuncRParams
+    : Exp
+    | FuncRParams COMMA Exp
+    ;
 
 /* MulExp → UnaryExp | MulExp ('*' | '/' | '%') UnaryExp */
-MulExp:
+MulExp
+    : UnaryExp
+    | MulExp MUL UnaryExp
+    | MulExp DIV UnaryExp
+    | MulExp MODULO UnaryExp
+    ;
 
 /* AddExp → MulExp | AddExp ('+' | '−') MulExp */
-AddExp:
+AddExp
+    : MulExp
+    | AddExp PLUS MulExp
+    | AddExp MINUS MulExp
+    ;
 
 /* RelExp → AddExp | RelExp ('<' | '>' | '<=' | '>=') AddExp */
-RelExp:
+RelExp
+    : AddExp
+    | RelExp LESS AddExp
+    | RelExp GREATER AddExp
+    | RelExp LTE AddExp
+    | RelExp GTE AddExp
+    ;
 
 /* EqExp → RelExp | EqExp ('==' | '!=') RelExp */
-EqExp:
+EqExp
+    : RelExp
+    | EqExp DOUEQ RelExp
+    | EqExp NOEQ RelExp
+    ;
 
 /* LAndExp → EqExp | LAndExp '&&' EqExp */
-LAndExp:
+LAndExp
+    : EqExp
+    | LAndExp AND EqExp
+    ;
 
 /* LOrExp → LAndExp | LOrExp '||' LAndExp */
-LOrExp:
+LOrExp
+    : LAndExp
+    | LOrExp OR LAndExp
+    ;
 
 /* ConstExp → AddExp */
-ConstExp:
+ConstExp
+    : AddExp
+    ;
 
 %%
 

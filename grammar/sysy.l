@@ -34,6 +34,7 @@ DEC_CONST   {NONZERO}{DIGIT}*
 
     /* 1. 关键字：直接返回对应的 Token ID */
 "int"       { return INT; }
+"float"     { return FLOAT; }
 "void"      { return VOID; }
 "return"    { return RETURN; }
 "const"     { return CONST; }
@@ -48,7 +49,16 @@ DEC_CONST   {NONZERO}{DIGIT}*
 "-"         { return MINUS; }
 "*"         { return MUL; }
 "/"         { return DIV; }
+"%"         { return MODULO }
 "="         { return ASSIGN; }
+"<"         { return LESS; }
+">"         { return GREATER; }
+">="        { return LTE; }
+"<="        { return GTE; }
+"=="        { return DOUEQ; }
+"!="        { return NOEQ; }
+"&&"        { return AND; }
+"||"        { return OR; }
 ";"         { return SEMICOLON; }
 ","         { return COMMA; }
 "("         { return LPAREN; }
