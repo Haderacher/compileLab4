@@ -55,6 +55,8 @@ DEC_CONST   {NONZERO}{DIGIT}*
 ")"         { return RPAREN; }
 "{"         { return LBRACE; }
 "}"         { return RBRACE; }
+"["         { return LBRACK; }
+"]"         { return RBRACK; }
 
     /* 3. 标识符：要在 yylval 中存储名字 */
 {ID}        { 
