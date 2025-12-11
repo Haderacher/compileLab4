@@ -65,7 +65,8 @@ Decl
 
 /* ConstDecl → 'const' BType ConstDef { ',' ConstDef } ';' */
 ConstDecl
-    : CONST BType MultiConstDef SEMICOLON
+    : CONST INT MultiConstDef SEMICOLON
+    | CONST FLOAT MultiConstDef SEMICOLON;
     ;
 
 MultiConstDef
@@ -74,10 +75,6 @@ MultiConstDef
     ;
 
 /* BType → 'int' | 'float' */
-BType
-    : INT
-    | FLOAT;
-
 /* ConstDef → Ident { '[' ConstExp ']' } '=' ConstInitVal */
 ConstDef
     : IDENT ArrayIndices ASSIGN ConstInitVal
@@ -102,7 +99,8 @@ NonEmptyInitValList
 
 /* VarDecl → BType VarDef { ',' VarDef } ';' */
 VarDecl
-    : BType VarDefList SEMICOLON
+    : INT VarDefList SEMICOLON
+    | FLOAT VarDefList SEMICOLON
     ;
 
 VarDefList
@@ -124,7 +122,9 @@ InitVal
 
 /* FuncDef → FuncType Ident '(' [FuncFParams] ')' Block */
 FuncDef:
-    FuncType IDENT LPAREN MaybeFuncFParams RPAREN Block
+    VOID IDENT LPAREN MaybeFuncFParams RPAREN Block
+    | INT IDENT LPAREN MaybeFuncFParams RPAREN Block
+    | FLOAT IDENT LPAREN MaybeFuncFParams RPAREN Block
     ;
 
 MaybeFuncFParams
@@ -133,11 +133,6 @@ MaybeFuncFParams
     ;
 
 /* FuncType → 'void' | 'int' | 'float */
-FuncType
-    : VOID
-    | INT
-    | FLOAT
-    ;
 
 /* FuncFParams → FuncFParam { ',' FuncFParam } */
 FuncFParams
@@ -147,8 +142,10 @@ FuncFParams
 
 /* FuncFParam → BType Ident ['[' ']' { '[' Exp ']' }] */
 FuncFParam
-    : BType IDENT
-    | BType IDENT LBRACK RBRACK ArraySubscripts
+    : INT IDENT
+    | FLOAT IDENT
+    | INT IDENT LBRACK RBRACK ArraySubscripts
+    | FLOAT IDENT LBRACK RBRACK ArraySubscripts
     ;
 
 ArraySubscripts
