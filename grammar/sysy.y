@@ -25,10 +25,11 @@ extern int yylineno; /* 从 Flex 获取行号 */
 
 %token INT FLOAT VOID RETURN LBRACE RBRACE LBRACK RBRACK
 %token ASSIGN SEMICOLON LPAREN RPAREN COMMA IF ELSE WHILE BREAK CONTINUE
-%token PLUS MINUS MUL DIV MODULO LESS GREATER LTE GTE DOUEQ NOEQ AND OR NOT
+%token PLUS MINUS MUL DIV MODULO LESS GREATER LTE GTE DOUEQ NOEQ AND OR NOT CONST
 
 /* === 定义非终结符类型 (根据需要扩展) === */
-%type <int_val> BType FuncFParams /* 基本类型：我们约定 1=int, 0=void */
+
+%start CompUnit
 
 %%
 

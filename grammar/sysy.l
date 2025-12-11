@@ -49,7 +49,7 @@ DEC_CONST   {NONZERO}{DIGIT}*
 "-"         { return MINUS; }
 "*"         { return MUL; }
 "/"         { return DIV; }
-"%"         { return MODULO }
+"%"         { return MODULO; }
 "="         { return ASSIGN; }
 "<"         { return LESS; }
 ">"         { return GREATER; }
@@ -57,6 +57,7 @@ DEC_CONST   {NONZERO}{DIGIT}*
 "<="        { return GTE; }
 "=="        { return DOUEQ; }
 "!="        { return NOEQ; }
+"!"         { return NOT; }
 "&&"        { return AND; }
 "||"        { return OR; }
 ";"         { return SEMICOLON; }

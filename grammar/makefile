@@ -8,4 +8,4 @@ lex.yy.c: sysy.l
 	flex sysy.l
 
 clean: 
-	rm -f lex.yy.c sysy.l sysy.y sysy_compiler lex.yy.c sysy.tab.c sysy.tab.h
+	rm -f lex.yy.c sysy_compiler lex.yy.c sysy.tab.c sysy.tab.h
