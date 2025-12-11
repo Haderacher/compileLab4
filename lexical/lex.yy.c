@@ -537,8 +537,8 @@ int yy_flex_debug = 0;
 #define YY_MORE_ADJ 0
 #define YY_RESTORE_YY_MORE_OFFSET
 char *yytext;
-#line 1 "mylexer.l"
-#line 2 "mylexer.l"
+#line 1 "scanner.l"
+#line 2 "scanner.l"
 #include <stdio.h>
 #include <stdlib.h>
 #define ERR_TYPE "A"
@@ -765,7 +765,7 @@ YY_DECL
 		}
 
 	{
-#line 35 "mylexer.l"
+#line 32 "scanner.l"
 
 #line 770 "lex.yy.c"
 
@@ -836,135 +836,135 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 36 "mylexer.l"
+#line 33 "scanner.l"
 { printf("INT\n"); }
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 37 "mylexer.l"
+#line 34 "scanner.l"
 { printf("VOID\n"); }
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 38 "mylexer.l"
+#line 35 "scanner.l"
 { printf("RETURN\n"); }
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 39 "mylexer.l"
+#line 36 "scanner.l"
 { printf("CONST\n"); }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 40 "mylexer.l"
+#line 37 "scanner.l"
 { printf("IF\n"); }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 41 "mylexer.l"
+#line 38 "scanner.l"
 { printf("ELSE\n"); }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 42 "mylexer.l"
+#line 39 "scanner.l"
 { printf("WHILE\n"); }
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 43 "mylexer.l"
+#line 40 "scanner.l"
 { printf("BREAK\n"); }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 44 "mylexer.l"
+#line 41 "scanner.l"
 { printf("CONTINUE\n"); }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 46 "mylexer.l"
+#line 43 "scanner.l"
 { printf("PLUS\n"); }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 47 "mylexer.l"
+#line 44 "scanner.l"
 { printf("MINUS\n"); }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 48 "mylexer.l"
+#line 45 "scanner.l"
 { printf("MUL\n"); }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 49 "mylexer.l"
+#line 46 "scanner.l"
 { printf("DIV\n"); }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 50 "mylexer.l"
+#line 47 "scanner.l"
 { printf("ASSIGN\n"); }
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 51 "mylexer.l"
+#line 48 "scanner.l"
 { printf("SEMICOLON\n"); }
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 52 "mylexer.l"
+#line 49 "scanner.l"
 { printf("LPAREN\n"); }
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 53 "mylexer.l"
+#line 50 "scanner.l"
 { printf("RPAREN\n"); }
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 54 "mylexer.l"
+#line 51 "scanner.l"
 { printf("LBRACE\n"); }
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 55 "mylexer.l"
+#line 52 "scanner.l"
 { printf("RBRACE\n"); }
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 57 "mylexer.l"
+#line 54 "scanner.l"
 { 
     printf("[标识符]: %s\n", yytext); 
 }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 61 "mylexer.l"
+#line 58 "scanner.l"
 { }
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 62 "mylexer.l"
+#line 59 "scanner.l"
 { BEGIN(COMMENT); }
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 63 "mylexer.l"
+#line 60 "scanner.l"
 { BEGIN(INITIAL); }
 	YY_BREAK
 case 24:
 /* rule 24 can match eol */
 YY_RULE_SETUP
-#line 64 "mylexer.l"
+#line 61 "scanner.l"
 { }
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 65 "mylexer.l"
+#line 62 "scanner.l"
 { }
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 67 "mylexer.l"
+#line 64 "scanner.l"
 {
     /* strtod 用于将字符串转换为 double */
     double val = strtod(yytext, NULL);
@@ -974,7 +974,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 73 "mylexer.l"
+#line 70 "scanner.l"
 {
     long val = strtol(yytext, NULL, 16);
     printf("IntConst (Hex): %s (Value: %ld)\n", yytext, val);
@@ -982,7 +982,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 77 "mylexer.l"
+#line 74 "scanner.l"
 {
     long val = strtol(yytext, NULL, 8);
     printf("IntConst (Oct): %s (Value: %ld)\n", yytext, val);
@@ -990,7 +990,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 81 "mylexer.l"
+#line 78 "scanner.l"
 {
     long val = strtol(yytext, NULL, 10);
     printf("IntConst (Dec): %s (Value: %ld)\n", yytext, val);
@@ -998,25 +998,25 @@ YY_RULE_SETUP
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 85 "mylexer.l"
+#line 82 "scanner.l"
 {
     printf("Error: Invalid octal number %s\n", yytext);
 }
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 89 "mylexer.l"
+#line 86 "scanner.l"
 { /* 忽略空格、Tab、回车 */ }
 	YY_BREAK
 case 32:
 /* rule 32 can match eol */
 YY_RULE_SETUP
-#line 90 "mylexer.l"
+#line 87 "scanner.l"
 { /* 忽略换行，yylineno 会自动增加 */ }
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 94 "mylexer.l"
+#line 91 "scanner.l"
 {
     /* \033[31m 是为了让错误显示为红色，如果不想要颜色可以去掉 */
     printf("Error type %s at line %d: Mysterious character \"%s\"\n", 
@@ -1025,7 +1025,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 100 "mylexer.l"
+#line 97 "scanner.l"
 ECHO;
 	YY_BREAK
 #line 1031 "lex.yy.c"
@@ -2046,7 +2046,7 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 100 "mylexer.l"
+#line 97 "scanner.l"
 
 
 /* === 第三部分：用户代码区 === */
