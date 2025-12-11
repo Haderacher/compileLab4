@@ -31,3 +31,7 @@ bin/
 
 lexical/scanner
 lexical/lex.yy.c
+grammar/sysy_compiler
+grammar/sysy.tab.c
+grammar/sysy.tab.h
+grammar/lex.yy.c
