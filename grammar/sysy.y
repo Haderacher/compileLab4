@@ -27,6 +27,10 @@ extern int yylineno; /* 从 Flex 获取行号 */
 %token ASSIGN SEMICOLON LPAREN RPAREN COMMA IF ELSE WHILE BREAK CONTINUE CONST
 %token PLUS MINUS MUL DIV MODULO LESS GREATER LTE GTE DOUEQ NOEQ AND OR NOT
 
+/* === 解决悬空 else 冲突 === */
+%nonassoc LOWER_THAN_ELSE
+%nonassoc ELSE
+
 /* === 定义非终结符类型 (根据需要扩展) === */
 
 %start CompUnit
@@ -120,10 +124,10 @@ InitVal
 
 /* FuncDef → FuncType Ident '(' [FuncFParams] ')' Block */
 FuncDef:
-    FuncType IDENT LPAREN MabyFuncFParams RPAREN Block
+    FuncType IDENT LPAREN MaybeFuncFParams RPAREN Block
     ;
 
-MabyFuncFParams
+MaybeFuncFParams
     :
     | FuncFParams
     ;
@@ -171,7 +175,7 @@ BlockItem
 /* Stmt → LVal '=' Exp ';' 
 | [Exp] ';' 
 | Block
-| 'if' '( Cond ')' Stmt [ 'else' Stmt ]
+| 'if' '(' Cond ')' Stmt [ 'else' Stmt ]
 | 'while' '(' Cond ')' Stmt
 | 'break' ';' | 'continue' ';'
 | 'return' [Exp] ';' */
@@ -180,13 +184,14 @@ Stmt
     | SEMICOLON
     | Exp SEMICOLON
     | Block
-    | IF LPAREN Cond RPAREN Stmt
-    | IF LPAREN Cond RPAREN ELSE Stmt
-    | WHILE  LPAREN Cond RPAREN Stmt
+    | IF LPAREN Cond RPAREN Stmt %prec LOWER_THAN_ELSE
+    | IF LPAREN Cond RPAREN Stmt ELSE Stmt
+    | WHILE LPAREN Cond RPAREN Stmt
     | BREAK SEMICOLON
     | CONTINUE SEMICOLON
     | RETURN SEMICOLON
     | RETURN Exp SEMICOLON
+    ;
 
 /* Exp → AddExp  */
 Exp
@@ -226,7 +231,7 @@ Number
 | UnaryOp UnaryExp */
 UnaryExp
     : PrimaryExp
-    | IDENT LPAREN MabyFuncFParams RPAREN
+    | IDENT LPAREN MaybeFuncRParams RPAREN
     | UnaryOp UnaryExp
     ;
 
@@ -235,6 +240,12 @@ UnaryOp
     : PLUS
     | MINUS
     | NOT
+    ;
+
+/* MaybeFuncRParams - 可选的函数调用参数 */
+MaybeFuncRParams
+    :
+    | FuncRParams
     ;
 
 /* FuncRParams → Exp { ',' Exp } */
