@@ -42,6 +42,7 @@ DEC_CONST   {NONZERO}{DIGIT}*
 "while"     { return WHILE; }
 "break"     { return BREAK; }
 "continue"  { return CONTINUE; }
+"const"     { return CONST; }
 
     /* 2. 运算符 */
 "+"         { return PLUS; }

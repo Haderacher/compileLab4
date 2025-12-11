@@ -24,7 +24,7 @@ extern int yylineno; /* 从 Flex 获取行号 */
 %token <str_val> IDENT
 
 %token INT FLOAT VOID RETURN LBRACE RBRACE LBRACK RBRACK
-%token ASSIGN SEMICOLON LPAREN RPAREN COMMA IF ELSE WHILE BREAK CONTINUE
+%token ASSIGN SEMICOLON LPAREN RPAREN COMMA IF ELSE WHILE BREAK CONTINUE CONST
 %token PLUS MINUS MUL DIV MODULO LESS GREATER LTE GTE DOUEQ NOEQ AND OR NOT
 
 /* === 定义非终结符类型 (根据需要扩展) === */
@@ -59,9 +59,14 @@ Decl
     | VarDecl
     ;
 
-/* ConstDef → Ident { '[' ConstExp ']' } '=' ConstInitVal */
+/* ConstDecl → 'const' BType ConstDef { ',' ConstDef } ';' */
 ConstDecl
-    : IDENT ArrayIndices ASSIGN ConstInitVal
+    : CONST BType MultiConstDef SEMICOLON
+    ;
+
+MultiConstDef
+    : ConstDef
+    | MultiConstDef COMMA ConstDef
     ;
 
 /* BType → 'int' | 'float' */
