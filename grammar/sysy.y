@@ -8,9 +8,6 @@ int yylex();
 void yyerror(const char *s);
 extern int yylineno; /* 从 Flex 获取行号 */
 
-/* === 语义检查全局变量 === */
-int has_main = 0;    /* 标记是否找到了 main 函数 */
-
 %}
 
 /* === 定义数据类型 === */
@@ -26,9 +23,8 @@ int has_main = 0;    /* 标记是否找到了 main 函数 */
 %token <float_val> FLOAT_CONST
 %token <str_val> IDENT
 
-%token INT VOID RETURN CONST IF ELSE WHILE BREAK CONTINUE
-%token PLUS MINUS MUL DIV ASSIGN SEMICOLON LPAREN RPAREN LBRACE RBRACE
-%token COMMA
+%token INT VOID RETURN LBRACE RBRACE LBRACK RBRACK
+%token ASSIGN SEMICOLON LPAREN RPAREN COMMA
 
 /* === 定义非终结符类型 (根据需要扩展) === */
 %type <int_val> BType FuncFParams /* 基本类型：我们约定 1=int, 0=void */
@@ -37,17 +33,9 @@ int has_main = 0;    /* 标记是否找到了 main 函数 */
 
 /* === 语法规则 === */
 
-/* 编译单元：由一系列声明或函数定义组成 */
+/* CompUnit → [ CompUnit ] ( Decl | FuncDef ) */
 CompUnit
     : Elements 
-    {
-        /* ---【语义约束检查 1 & 2】--- */
-        /* 文件解析结束，检查是否找到了 main */
-        if (has_main == 0) {
-            fprintf(stderr, "Error: Program missing 'main' function.\n");
-            exit(1); /* 报错退出 */
-        }
-    }
     ;
 
 Elements
@@ -56,83 +44,105 @@ Elements
     | Elements FuncDef   /* 函数定义 */
     ;
 
-/* 变量声明占位符 */
-Decl: 
-    CONST BType IDENT SEMICOLON /* 简化版 */
-    | BType IDENT SEMICOLON     /* 简化版 */
-    | BType IDENT ASSIGN INT_CONST SEMICOLON
+
+/* Decl → ConstDecl | VarDecl */
+Decl
+    : ConstDecl
+    | VarDecl
     ;
 
-/* --- 函数定义的核心检查 --- */
-FuncDef
-    : BType IDENT LPAREN FuncFParams RPAREN Block
-    {
-        /* $1: 返回类型, $2: 函数名, $4: 参数列表存在标志 */
-        
-        char *func_name = $2;
-        int ret_type = $1;
-        int has_params = $4; // 假设 FuncFParams 返回 1 表示有参数，0 表示无
+/* ConstDef → Ident { '[' ConstExp ']' } '=' ConstInitVal */
+ConstDecl
+    : IDENT ArrayIndices ASSIGN ConstInitVal
 
-        /* 检查是否是 main 函数 */
-        if (strcmp(func_name, "main") == 0) {
-            
-            /* ---【语义约束检查 2】--- */
-            if (has_main > 0) {
-                fprintf(stderr, "Error at line %d: Multiple definition of 'main'.\n", yylineno);
-            }
-            has_main = 1;
+/* BType → 'int' | 'float' */
+BType:
 
-            /* ---【语义约束检查 3】--- */
-            if (ret_type != 1) { /* 1 代表 int */
-                fprintf(stderr, "Error at line %d: 'main' function must return int.\n", yylineno);
-            }
+/* ConstDef → Ident { '[' ConstExp ']' } '=' ConstInitVal */
+ConstDef:
 
-            /* ---【语义约束检查 4】--- */
-            if (has_params != 0) {
-                fprintf(stderr, "Error at line %d: 'main' function cannot take arguments.\n", yylineno);
-            }
-        }
+/* ConstInitVal → ConstExp  | '{' [ ConstInitVal { ',' ConstInitVal } ] '}' */
+ConstInitVal:
 
-        /* 释放字符串内存 */
-        free($2); 
-    }
-    ;
+/* VarDecl → BType VarDef { ',' VarDef } ';' */
+VarDecl:
 
-/* 基本类型映射 */
-BType
-    : INT  { $$ = 1; } /* 1 代表 int */
-    | VOID { $$ = 0; } /* 0 代表 void */
-    ;
+/* VarDef → Ident { '[' ConstExp ']' } | Ident { '[' ConstExp ']' } '=' InitVal */
+VarDef:
 
-/* 函数形式参数 (简单处理：返回是否有参数) */
-FuncFParams
-    : /* 空 */          { $$ = 0; /* 无参数 */ }
-    | FuncFParamsList   { $$ = 1; /* 有参数 */ }
-    ;
+/* InitVal → Exp | '{' [ InitVal { ',' InitVal } ] '}' */
+InitVal:
 
-FuncFParamsList
-    : Param
-    | FuncFParamsList COMMA Param
-    ;
+/* FuncDef → FuncType Ident '(' [FuncFParams] ')' Block */
+FuncDef:
 
-Param
-    : BType IDENT /* 简化版参数 */
-    ;
+/* FuncType → 'void' | 'int' | 'float */
+FuncType:
 
-/* 代码块 */
-Block
-    : LBRACE BlockItems RBRACE
-    ;
+/* FuncFParams → FuncFParam { ',' FuncFParam } */
+FuncFParams:
 
-BlockItems
-    : /* 空 */
-    | BlockItems Stmt
-    ;
+/* FuncFParam → BType Ident ['[' ']' { '[' Exp ']' }] */
+FuncFParam:
 
-Stmt
-    : RETURN INT_CONST SEMICOLON
-    | SEMICOLON
-    ;
+/* Block → '{' { BlockItem } '}' */
+Block:
+
+/* BlockItem → Decl | Stmt */
+BlockItem:
+
+/* Stmt → LVal '=' Exp ';' | [Exp] ';' | Block
+| 'if' '( Cond ')' Stmt [ 'else' Stmt ]
+| 'while' '(' Cond ')' Stmt
+| 'break' ';' | 'continue' ';'
+| 'return' [Exp] ';' */
+Stmt:
+
+/* Exp → AddExp  */
+Exp:
+
+/* Cond → LOrExp */
+Cond:
+
+/* LVal → Ident {'[' Exp ']'} */
+LVal:
+
+/* PrimaryExp → '(' Exp ')' | LVal | Number */
+PrimaryExp:
+
+/* Number → IntConst | floatConst */
+Number:
+
+/* UnaryExp → PrimaryExp | Ident '(' [FuncRParams] ')'
+| UnaryOp UnaryExp */
+UnaryExp:
+
+/* UnaryOp → '+' | '−' | '!'  */
+UnaryOp:
+
+/* FuncRParams → Exp { ',' Exp } */
+FuncRParams:
+
+/* MulExp → UnaryExp | MulExp ('*' | '/' | '%') UnaryExp */
+MulExp:
+
+/* AddExp → MulExp | AddExp ('+' | '−') MulExp */
+AddExp:
+
+/* RelExp → AddExp | RelExp ('<' | '>' | '<=' | '>=') AddExp */
+RelExp:
+
+/* EqExp → RelExp | EqExp ('==' | '!=') RelExp */
+EqExp:
+
+/* LAndExp → EqExp | LAndExp '&&' EqExp */
+LAndExp:
+
+/* LOrExp → LAndExp | LOrExp '||' LAndExp */
+LOrExp:
+
+/* ConstExp → AddExp */
+ConstExp:
 
 %%
 
