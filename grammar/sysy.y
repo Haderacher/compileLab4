@@ -60,6 +60,7 @@ Elements
 Decl: 
     CONST BType IDENT SEMICOLON /* 简化版 */
     | BType IDENT SEMICOLON     /* 简化版 */
+    | BType IDENT ASSIGN INT_CONST SEMICOLON
     ;
 
 /* --- 函数定义的核心检查 --- */
