@@ -37,7 +37,6 @@ DEC_CONST   {NONZERO}{DIGIT}*
 "float"     { return FLOAT; }
 "void"      { return VOID; }
 "return"    { return RETURN; }
-"const"     { return CONST; }
 "if"        { return IF; }
 "else"      { return ELSE; }
 "while"     { return WHILE; }
