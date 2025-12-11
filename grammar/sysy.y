@@ -28,6 +28,7 @@ extern int yylineno; /* 从 Flex 获取行号 */
 %token PLUS MINUS MUL DIV MODULO LESS GREATER LTE GTE DOUEQ NOEQ AND OR NOT
 
 /* === 解决悬空 else 冲突 === */
+/* 强制让 else 与最近的一个 if 配对，并消除了 Bison 的移进/归约冲突警告。 */
 %nonassoc LOWER_THAN_ELSE
 %nonassoc ELSE
 
