@@ -1,0 +1,28 @@
+/* 测试函数定义 */
+int add(int a, int b) {
+    return a + b;
+}
+
+float divide(float x, float y) {
+    return x / y;
+}
+
+int main() {
+    int result;
+    float ratio;
+    
+    /* 正确的函数调用 */
+    result = add(10, 20);
+    ratio = divide(5.5, 2.2);
+    
+    /* 错误的函数调用 - multiply未定义 */
+    result = multiply(3, 4);
+    
+    /* 错误的函数调用 - sqrt未定义 */
+    ratio = sqrt(9.0);
+    
+    /* 错误的变量使用 - undefined_var未定义 */
+    result = undefined_var;
+    
+    return 0;
+}

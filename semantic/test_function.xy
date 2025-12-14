@@ -1,0 +1,11 @@
+int add(int a, int b) {
+    return a + b;
+}
+
+int main() {
+    int x;
+    x = add(3, 5);      /* 正确：add已定义 */
+    x = multiply(3, 5); /* 错误：multiply未定义 */
+    x = foo();          /* 错误：foo未定义 */
+    return 0;
+}

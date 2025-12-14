@@ -15,14 +15,16 @@ typedef struct {
     char name[256];
     int type;           /* 0=int, 1=float */
     int line;           /* 声明行号 */
+    int scope;          /* 作用域级别 */
 } Symbol;
 
 Symbol symbol_table[MAX_SYMBOLS];
 int symbol_count = 0;
+int scope_level = 0;
 
 /* 查找符号 */
 int lookup_symbol(const char* name) {
-    for (int i = 0; i < symbol_count; i++) {
+    for (int i = symbol_count - 1; i >= 0; i--) {
         if (strcmp(symbol_table[i].name, name) == 0) {
             return i;  /* 找到，返回索引 */
         }
@@ -32,10 +34,16 @@ int lookup_symbol(const char* name) {
 
 /* 添加符号 */
 int insert_symbol(const char* name, int type, int line) {
-    if (lookup_symbol(name) != -1) {
-        /* 变量已存在 - 重复定义错误 */
-        fprintf(stderr, "Error type 3 at line %d : %s redeclared\n", line, name);
-        return 0;  /* 失败 */
+    /* 检查当前作用域内是否存在同名符号 */
+    for (int i = symbol_count - 1; i >= 0; i--) {
+        if (symbol_table[i].scope < scope_level) {
+            break;  /* 已检查到其他作用域 */
+        }
+        if (strcmp(symbol_table[i].name, name) == 0 && symbol_table[i].scope == scope_level) {
+            /* 变量已存在于当前作用域 - 重复定义错误 */
+            fprintf(stderr, "Error type 3 at line %d : %s redeclared\n", line, name);
+            return 0;  /* 失败 */
+        }
     }
     if (symbol_count >= MAX_SYMBOLS) {
         fprintf(stderr, "Symbol table overflow\n");
@@ -44,6 +52,7 @@ int insert_symbol(const char* name, int type, int line) {
     strncpy(symbol_table[symbol_count].name, name, 255);
     symbol_table[symbol_count].type = type;
     symbol_table[symbol_count].line = line;
+    symbol_table[symbol_count].scope = scope_level;
     symbol_count++;
     return 1;  /* 成功 */
 }
@@ -56,6 +65,16 @@ int check_variable_declared(const char* name, int line) {
         return 0;  /* 未声明 */
     }
     return 1;  /* 已声明 */
+}
+
+/* 检查函数是否已定义 */
+int check_function_defined(const char* name, int line) {
+    if (lookup_symbol(name) == -1) {
+        /* 函数未定义 */
+        fprintf(stderr, "Error type 2 at line %d : Undefined function '%s'\n", line, name);
+        return 0;  /* 未定义 */
+    }
+    return 1;  /* 已定义 */
 }
 
 %}
@@ -211,9 +230,21 @@ FuncFParams
 /* FuncFParam → BType Ident ['[' ']' { '[' Exp ']' }] */
 FuncFParam
     : INT IDENT
+    {
+        insert_symbol($2, 0, yylineno);  /* 0 表示 int 类型 */
+    }
     | FLOAT IDENT
+    {
+        insert_symbol($2, 2, yylineno);  /* 2 表示 float 类型 */
+    }
     | INT IDENT LBRACK RBRACK ArraySubscripts
+    {
+        insert_symbol($2, 0, yylineno);  /* 0 表示 int 类型数组 */
+    }
     | FLOAT IDENT LBRACK RBRACK ArraySubscripts
+    {
+        insert_symbol($2, 2, yylineno);  /* 2 表示 float 类型数组 */
+    }
     ;
 
 ArraySubscripts
@@ -223,7 +254,19 @@ ArraySubscripts
 
 /* Block → '{' { BlockItem } '}' */
 Block
-    : LBRACE BlockItems RBRACE
+    : LBRACE 
+    {
+        scope_level++;  /* 进入新作用域 */
+    }
+    BlockItems 
+    {
+        /* 清除当前作用域的符号 */
+        while (symbol_count > 0 && symbol_table[symbol_count - 1].scope == scope_level) {
+            symbol_count--;
+        }
+        scope_level--;  /* 退出作用域 */
+    }
+    RBRACE
     ;
 
 BlockItems
@@ -304,7 +347,7 @@ UnaryExp
     : PrimaryExp
     | IDENT LPAREN MaybeFuncRParams RPAREN
     {
-        check_variable_declared($1, yylineno);
+        check_function_defined($1, yylineno);
     }
     | UnaryOp UnaryExp
     ;
