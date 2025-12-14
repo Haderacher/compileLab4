@@ -35,3 +35,7 @@ grammar/sysy_compiler
 grammar/sysy.tab.c
 grammar/sysy.tab.h
 grammar/lex.yy.c
+semantic/sysy_compiler
+semantic/sysy.tab.c
+semantic/sysy.tab.h
+semantic/lex.yy.c
