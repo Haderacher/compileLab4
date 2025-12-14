@@ -105,6 +105,11 @@ DEC_CONST   {NONZERO}{DIGIT}*
 \n            { }
 
     /* 7. 错误处理 */
-.             { yyerror("Mysterious character"); }
+. { 
+    /* 直接打印 A 类错误，而不是调用 yyerror */
+    fprintf(stderr, "Error type A at line %d: Mysterious character \"%s\"\n", yylineno, yytext); 
+    /* 遇到非法字符应退出程序，防止后续报错级联 */
+    // exit(1); 
+}
 
 %%
