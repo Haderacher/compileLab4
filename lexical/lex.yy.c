@@ -544,7 +544,7 @@ char *yytext;
 #define ERR_TYPE "A"
 #line 545 "lex.yy.c"
 /* 启用 yylineno 选项，Flex 会自动维护一个全局变量 yylineno，记录当前行号*/
-/* === 第一部分：定义区 === */
+/* === 正规式定义 === */
 /* 定义多行注释的独占状态 */
 
 #line 550 "lex.yy.c"
@@ -1018,17 +1018,16 @@ case 33:
 YY_RULE_SETUP
 #line 91 "scanner.l"
 {
-    /* \033[31m 是为了让错误显示为红色，如果不想要颜色可以去掉 */
     printf("Error type %s at line %d: Mysterious character \"%s\"\n", 
            ERR_TYPE, yylineno, yytext);
 }
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 97 "scanner.l"
+#line 96 "scanner.l"
 ECHO;
 	YY_BREAK
-#line 1031 "lex.yy.c"
+#line 1030 "lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 case YY_STATE_EOF(COMMENT):
 	yyterminate();
@@ -2046,10 +2045,9 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 97 "scanner.l"
+#line 96 "scanner.l"
 
 
-/* === 第三部分：用户代码区 === */
 
 int main(int argc, char** argv) {
     if (argc <= 1) {
@@ -2064,10 +2062,8 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    /* 核心操作：将 Flex 的输入源 yyin 指向该文件 */
     yyin = f;
 
-    /* 启动词法分析 */
     yylex();
 
     fclose(f);

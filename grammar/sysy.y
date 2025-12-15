@@ -15,7 +15,6 @@ extern int yylineno; /* 从 Flex 获取行号 */
     int int_val;
     double float_val;
     char* str_val;
-    /* 如果构建 AST，这里还需要添加 ASTNode* node_val; */
 }
 
 /* === 定义 Token === */
@@ -302,7 +301,6 @@ ConstExp
 
 %%
 
-/* === 用户代码区 === */
 
 void yyerror(const char *s) {
     fprintf(stderr, "Error type B at line %d: %s\n", yylineno, s);

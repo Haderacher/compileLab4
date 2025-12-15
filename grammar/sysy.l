@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "sysy.tab.h" /* 关键：引用 Bison 生成的头文件 */
+#include "sysy.tab.h" /* 引用 Bison 生成的头文件 */
 
 void yyerror(const char *s);
 %}
@@ -10,7 +10,6 @@ void yyerror(const char *s);
 %option yylineno
 %option noyywrap
 
-/* 宏定义保持不变 */
 NONZERO     [1-9]
 DIGIT       [0-9]
 HEX_DIGIT   [0-9a-fA-F]

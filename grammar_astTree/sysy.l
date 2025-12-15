@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "sysy.tab.h" /* 关键：引用 Bison 生成的头文件 */
+#include "sysy.tab.h" 
 
 void yyerror(const char *s);
 %}
@@ -32,7 +32,6 @@ DEC_CONST   {NONZERO}{DIGIT}*
 
 %%
 
-    /* 1. 关键字：直接返回对应的 Token ID */
 "int"       { return INT; }
 "float"     { return FLOAT; }
 "void"      { return VOID; }
@@ -44,7 +43,6 @@ DEC_CONST   {NONZERO}{DIGIT}*
 "continue"  { return CONTINUE; }
 "const"     { return CONST; }
 
-    /* 2. 运算符 */
 "+"         { return PLUS; }
 "-"         { return MINUS; }
 "*"         { return MUL; }
@@ -69,13 +67,11 @@ DEC_CONST   {NONZERO}{DIGIT}*
 "["         { return LBRACK; }
 "]"         { return RBRACK; }
 
-    /* 3. 标识符：要在 yylval 中存储名字 */
 {ID}        { 
     yylval.str_val = strdup(yytext); /* 复制字符串内容 */
     return IDENT; 
 }
 
-    /* 4. 数值常量：存储具体的值 */
 {FLOAT_CONST} {
     yylval.float_val = strtod(yytext, NULL);
     return FLOAT_CONST;
@@ -93,18 +89,15 @@ DEC_CONST   {NONZERO}{DIGIT}*
     return INT_CONST;
 }
 
-    /* 5. 注释处理 (保持不变) */
 "//".* { }
 "/*"          { BEGIN(COMMENT); }
 <COMMENT>"*/" { BEGIN(INITIAL); }
 <COMMENT>\n   { }
 <COMMENT>.    { }
 
-    /* 6. 空白处理 (保持不变) */
 [ \t\r]+      { }
 \n            { }
 
-    /* 7. 错误处理 */
 . { 
     /* 直接打印 A 类错误，而不是调用 yyerror */
     fprintf(stderr, "Error type A at line %d: Mysterious character \"%s\"\n", yylineno, yytext); 

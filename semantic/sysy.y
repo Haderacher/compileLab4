@@ -84,7 +84,6 @@ int check_function_defined(const char* name, int line) {
     int int_val;
     double float_val;
     char* str_val;
-    /* 如果构建 AST，这里还需要添加 ASTNode* node_val; */
 }
 
 /* === 定义 Token === */

@@ -9,15 +9,13 @@ int yylex();
 void yyerror(const char *s);
 extern int yylineno; /* 从 Flex 获取行号 */
 
-/* ========================================================================= */
-/* === 第一部分：AST 节点结构定义 === */
-/* ========================================================================= */
+/* AST 节点结构定义 === */
 
 typedef struct ASTNode {
     char* name;             // 节点名称，如 "FuncDef", "Block"
     int line;               // 行号
     char* extra_info;       // 额外信息 (叶子节点的值)，如 "int", "inc", "10"
-    struct ASTNode* children[20]; // 子节点指针数组 (限制最多20个子节点，可扩容)
+    struct ASTNode* children[20]; // 子节点指针数组
     int child_count;        // 当前子节点数量
 } ASTNode;
 

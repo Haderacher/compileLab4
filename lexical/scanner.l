@@ -6,7 +6,7 @@
 /* 启用 yylineno 选项，Flex 会自动维护一个全局变量 yylineno，记录当前行号*/
 %option yylineno
 %option noyywrap
-/* === 第一部分：定义区 === */
+/* === 正规式定义 === */
 NONZERO     [1-9]
 DIGIT       [0-9]
 HEX_DIGIT   [0-9a-fA-F]
@@ -89,14 +89,12 @@ DEC_CONST   {NONZERO}{DIGIT}*
 
 
 . {
-    /* \033[31m 是为了让错误显示为红色，如果不想要颜色可以去掉 */
     printf("Error type %s at line %d: Mysterious character \"%s\"\n", 
            ERR_TYPE, yylineno, yytext);
 }
 
 %%
 
-/* === 第三部分：用户代码区 === */
 
 int main(int argc, char** argv) {
     if (argc <= 1) {
@@ -111,10 +109,8 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    /* 核心操作：将 Flex 的输入源 yyin 指向该文件 */
     yyin = f;
 
-    /* 启动词法分析 */
     yylex();
 
     fclose(f);
